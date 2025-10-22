@@ -1,0 +1,8 @@
+.auth-card { max-width:420px;margin:40px auto;padding:20px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 6px 18px rgba(2,6,23,0.06); }
+.auth-card h2{margin:0 0 12px}
+.auth-card input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-bottom:10px}
+.actions{display:flex;justify-content:space-between;align-items:center}
+.btn.primary{background:#2563eb;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+.link{color:#2563eb;text-decoration:none}
+.error{color:#b00020;margin-top:8px}
+.success{color:green;margin-top:8px}

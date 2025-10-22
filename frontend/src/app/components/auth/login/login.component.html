@@ -1,0 +1,13 @@
+<div class="flex flex-col items-center justify-center h-screen bg-gray-100">
+  <div class="bg-white p-6 rounded shadow-md w-80">
+    <h2 class="text-2xl font-bold mb-4 text-center">Iniciar Sesión</h2>
+
+    <form (submit)="login(); $event.preventDefault()">
+      <input [(ngModel)]="name" name="name" placeholder="Nombre" class="border w-full p-2 mb-3 rounded" />
+      <input [(ngModel)]="password" name="password" placeholder="Contraseña" type="password" class="border w-full p-2 mb-3 rounded" />
+      <button class="bg-blue-500 text-white w-full py-2 rounded hover:bg-blue-600" type="submit">Entrar</button>
+    </form>
+
+    <p *ngIf="error" class="text-red-500 mt-3 text-center">{{ error }}</p>
+  </div>
+</div>
