@@ -1,90 +1,118 @@
-<div class="container mx-auto p-8 max-w-4xl">
-  <h2 class="text-3xl font-bold mb-8 text-center text-green-700">Tus Tareas</h2>
+<div class="tasks-page">
+  <!-- Cabecera -->
+  <div class="page-header">
+    <h2 class="page-title">Mis tareas</h2>
 
-  <!-- Botón para agregar nueva tarea -->
-  <div class="mb-6">
-    <button (click)="startAddingTask()" class="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-300">
-      Agregar Nueva Tarea
-    </button>
+    <!-- Acciones SIEMPRE visibles -->
+    <div class="actions">
+      <button class="link-action" type="button" (click)="downloadTasks()" aria-label="Descargar tareas">
+        <span class="icon">⬇️</span>
+        <span>Descargar tareas</span>
+      </button>
+
+      <button class="btn btn-primary" type="button" (click)="startAddingTask()">
+        Agregar nueva tarea
+      </button>
+    </div>
   </div>
 
-  <!-- Formulario para agregar nueva tarea -->
-  <div *ngIf="addingTask" class="mb-6">
-    <form (ngSubmit)="addTask()" class="bg-white p-6 rounded-lg shadow-md">
-      <input [(ngModel)]="newTask.title" name="title" placeholder="Título de la tarea" required
-             class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-green-500">
-      <textarea [(ngModel)]="newTask.description" name="description" placeholder="Descripción de la tarea"
-                class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
-      <div class="flex justify-end space-x-2">
-        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-300">
-          Guardar
-        </button>
-        <button type="button" (click)="cancelAddingTask()" class="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition-colors duration-300">
-          Cancelar
-        </button>
+  <!-- Formulario de alta (visible sólo cuando se está agregando) -->
+  <section class="card add-card" *ngIf="addingTask">
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="newTitle">Título</label>
+          <input
+            id="newTitle"
+            type="text"
+            [(ngModel)]="newTask.title"
+            placeholder="Título de la tarea"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="newDesc">Descripción</label>
+          <textarea
+            id="newDesc"
+            rows="3"
+            [(ngModel)]="newTask.description"
+            placeholder="Descripción de la tarea"
+          ></textarea>
+        </div>
       </div>
-    </form>
-  </div>
+
+      <div class="form-actions">
+        <button class="btn btn-success" type="button" (click)="addTask()">Guardar</button>
+        <button class="btn btn-light" type="button" (click)="cancelAddingTask()">Cancelar</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Lista de tareas -->
-  <ul class="space-y-4">
-    <li *ngFor="let task of tasks" 
-        class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg"
-        [class.border-l-4]="task.completed"
-        [class.border-green-500]="task.completed">
+  <section class="tasks-list">
+    <ul class="list">
+      <li class="task-card" *ngFor="let task of tasks">
+        <div class="task-row" *ngIf="!editingTask || editingTask._id !== task._id">
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="task.completed"
+              (change)="completeTask(task)"
+            />
+            <span class="check-fake"></span>
+          </label>
 
-      <div class="p-6" *ngIf="editingTask?._id !== task._id; else editForm">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center space-x-4">
-            <input type="checkbox" 
-                   [checked]="task.completed" 
-                   (change)="completeTask(task)"
-                   class="w-6 h-6 text-green-600 rounded focus:ring-green-500">
-            <h3 class="text-xl font-semibold" [class.line-through]="task.completed">{{ task.title }}</h3>
+          <div class="task-main">
+            <div class="task-title" [class.done]="task.completed">
+              {{ task.title }}
+            </div>
+            <div class="task-meta" *ngIf="task.completed && task.completedAt">
+              Completada:
+              {{ task.completedAt | date: 'M/d/yy, h:mm a' }}
+            </div>
+            <div class="task-desc" *ngIf="task.description">
+              {{ task.description }}
+            </div>
           </div>
-          <div class="space-x-2">
-            <button (click)="startEditing(task)"
-                    class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-300">
-              Editar
+
+          <div class="task-actions">
+            <button class="btn btn-light" type="button" (click)="startEditing(task)">
+              ✏️ Editar
             </button>
-            <button (click)="deleteTask(task._id)"
-                    class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors duration-300">
+            <button class="btn btn-danger" type="button" (click)="deleteTask(task._id)">
               Eliminar
             </button>
           </div>
         </div>
-        <p class="text-gray-600 mb-2">{{ task.description }}</p>
-        <p *ngIf="task.completed && task.completedAt" class="text-sm text-green-600">
-          Completada el {{ task.completedAt | date:'dd/MM/yyyy HH:mm' }}
-        </p>
-      </div>
 
-      <ng-template #editForm>
-        <div class="p-6 bg-gray-100">
-          <input [(ngModel)]="editingTask!.title" 
-                 class="w-full p-2 mb-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
-                 placeholder="Título de la tarea">
-          <textarea [(ngModel)]="editingTask!.description" 
-                    class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
-                    placeholder="Descripción de la tarea"></textarea>
-          <div class="flex justify-end space-x-2">
-            <button (click)="saveEdit()"
-                    class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-300">
-              Guardar
-            </button>
-            <button (click)="cancelEdit()"
-                    class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors duration-300">
-              Cancelar
-            </button>
+        <!-- Modo edición inline -->
+        <div class="task-edit" *ngIf="editingTask && editingTask._id === task._id">
+          <div class="form-grid compact">
+            <div class="form-field">
+              <label [for]="'t-'+task._id">Título</label>
+              <input
+                [id]="'t-'+task._id"
+                type="text"
+                [(ngModel)]="editingTask.title"
+              />
+            </div>
+            <div class="form-field">
+              <label [for]="'d-'+task._id">Descripción</label>
+              <textarea
+                [id]="'d-'+task._id"
+                rows="3"
+                [(ngModel)]="editingTask.description"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-success" type="button" (click)="saveEdit()">Guardar</button>
+            <button class="btn btn-light" type="button" (click)="cancelEdit()">Cancelar</button>
           </div>
         </div>
-      </ng-template>
-
-    </li>
-  </ul>
-
-  <!-- Mensaje cuando no hay tareas -->
-  <div *ngIf="tasks.length === 0" class="text-center text-gray-500 my-8">
-    No hay tareas registradas. ¡Comienza añadiendo una!
-  </div>
+      </li>
+    </ul>
+  </section>
 </div>
+
